@@ -7,7 +7,7 @@
 [![Backend](https://img.shields.io/badge/Backend-ocean--harness-2f6f8f)](https://github.com/zhanghaiyang-cc/ocean-harness)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-在线体验：[https://www.zhanghy.cc/](https://www.zhanghy.cc/) · 后端仓库：[zhanghaiyang-cc/ocean-harness](https://github.com/zhanghaiyang-cc/ocean-harness)
+在线体验：[https://www.zhanghy.cc/](https://www.zhanghy.cc/) · 后端仓库：[zhanghaiyang-cc/ocean-harness](https://github.com/zhanghaiyang-cc/ocean-harness) · Android 客户端：[ocean-harness-app](https://github.com/zhanghaiyang-cc/ocean-harness-app) · 桌面工作站：[ocean-harness-workstation](https://github.com/zhanghaiyang-cc/ocean-harness-workstation)
 
 ## 启动
 
