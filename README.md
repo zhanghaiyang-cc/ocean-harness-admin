@@ -5,6 +5,7 @@
 [![CI](https://github.com/zhanghaiyang-cc/ocean-harness-admin/actions/workflows/ci.yml/badge.svg)](https://github.com/zhanghaiyang-cc/ocean-harness-admin/actions/workflows/ci.yml)
 [![Demo](https://img.shields.io/badge/Demo-www.zhanghy.cc-0e7490)](https://www.zhanghy.cc/)
 [![Backend](https://img.shields.io/badge/Backend-ocean--harness-2f6f8f)](https://github.com/zhanghaiyang-cc/ocean-harness)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 在线体验：[https://www.zhanghy.cc/](https://www.zhanghy.cc/) · 后端仓库：[zhanghaiyang-cc/ocean-harness](https://github.com/zhanghaiyang-cc/ocean-harness)
 
@@ -42,3 +43,7 @@ VITE_API_TARGET=http://your-host:8000 npm run dev
 
 - ① 守门员与 ⑥ 回复收口器两个槽位可各绑一个插件，缺一不可；绑定场景插件会自动顶掉默认插件，改用「替换」切换实现。
 - 「安装默认插件」补齐缺失槽位；槽位不允许清空（解绑返回 409），保证场景始终可对话。
+
+## 许可协议
+
+本项目基于 [Apache License 2.0](LICENSE) 开源。
