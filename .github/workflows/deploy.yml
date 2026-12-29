@@ -1,0 +1,43 @@
+name: Deploy Admin
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-admin
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "[${{ vars.DEPLOY_HOST }}]:${{ vars.DEPLOY_PORT }} ${{ vars.DEPLOY_HOST_KEY }}" >> ~/.ssh/known_hosts
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Rsync admin static files to server
+        run: |
+          rsync -rlptz --delete --exclude='.DS_Store' --exclude='dl-*' \
+            -e "ssh -p ${{ vars.DEPLOY_PORT }} -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes" \
+            dist/ ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}:/opt/ocean_harness_admin/
+
+      - name: Verify site responds
+        run: |
+          ssh -p ${{ vars.DEPLOY_PORT }} -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} \
+            'curl -sk -o /dev/null -w "%{http_code}" https://127.0.0.1:8088/ | grep -qx 200 && echo "admin site OK"'

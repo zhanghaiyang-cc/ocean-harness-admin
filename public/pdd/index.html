@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海驭好物清单 · 自用型商品查询与比价工具</title>
+<meta name="description" content="海驭好物清单：基于多多进宝开放接口的自用型商品信息查询与比价工具，提供关键词搜索、商品详情与频道榜单浏览，不涉及下单与资金结算。">
+<style>
+  :root{--sky:#A5D8F5;--wave1:#4FA8FF;--wave2:#1E90FF;--ink:#0b3550;--muted:#4a6b82;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--sky) 0%,#eaf6fd 55%,#ffffff 100%);min-height:100vh;}
+  .wrap{max-width:860px;margin:0 auto;padding:48px 24px 64px;}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:32px;}
+  .logo{width:64px;height:64px;border-radius:16px;background:var(--sky);position:relative;overflow:hidden;flex:0 0 auto;box-shadow:0 4px 14px rgba(30,144,255,.25);}
+  .logo svg{display:block;width:100%;height:100%;}
+  h1{font-size:28px;letter-spacing:.5px;}
+  .tag{color:var(--muted);font-size:14px;margin-top:4px;}
+  .card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 6px 24px rgba(11,53,80,.08);margin-bottom:20px;}
+  h2{font-size:18px;margin-bottom:12px;color:var(--wave2);}
+  p{line-height:1.8;font-size:15px;color:#28455c;}
+  ul{list-style:none;margin-top:8px;}
+  li{padding:10px 0 10px 28px;position:relative;line-height:1.7;font-size:15px;color:#28455c;border-bottom:1px dashed #e9909000;}
+  li:before{content:"";position:absolute;left:4px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--wave1);}
+  li:last-child{border-bottom:none;}
+  .note{background:#f2f9ff;border-left:4px solid var(--wave1);border-radius:8px;padding:14px 16px;font-size:14px;color:var(--muted);line-height:1.7;}
+  footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8;}
+  @media (max-width:560px){h1{font-size:22px;}.wrap{padding:32px 16px 48px;}.card{padding:20px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+        <defs><clipPath id="r"><path d="M22,0H86A22,22 0 0 1 108,22V86A22,22 0 0 1 86,108H22A22,22 0 0 1 0,86V22A22,22 0 0 1 22,0Z"/></clipPath></defs>
+        <path fill="#A5D8F5" d="M22,0H86A22,22 0 0 1 108,22V86A22,22 0 0 1 86,108H22A22,22 0 0 1 0,86V22A22,22 0 0 1 22,0Z"/>
+        <g clip-path="url(#r)">
+          <path fill="#4FA8FF" d="M0,68C9,58 18,58 27,68C36,78 45,78 54,68C63,58 72,58 81,68C90,78 99,78 108,68L108,108L0,108Z"/>
+          <path fill="#1E90FF" d="M0,86C9,96 18,96 27,86C36,76 45,76 54,86C63,96 72,96 81,86C90,76 99,76 108,86L108,108L0,108Z"/>
+        </g>
+        <path fill="#FFFFFF" d="M24,66L84,66C82,80 26,80 24,66Z"/>
+        <path fill="#FFFFFF" d="M53,28L53,62L27,62Z"/>
+        <path fill="#FFFFFF" d="M57,35L57,62L81,62Z"/>
+      </svg>
+    </div>
+    <div>
+      <h1>海驭好物清单</h1>
+      <div class="tag">以海赋智，以缰束流 · 自用型商品查询与比价工具</div>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>产品简介</h2>
+    <p>海驭好物清单是一款面向个人与小范围用户的自用型商品信息查询工具。它通过拼多多多多进宝开放接口检索商品，帮助用户快速了解商品标题、价格、优惠与销量信息，用于日常比价与购物清单整理。本工具仅提供信息展示与查询，不涉及下单、支付与资金结算。</p>
+  </div>
+
+  <div class="card">
+    <h2>主要功能</h2>
+    <ul>
+      <li>关键词商品搜索：按关键词检索商品，支持价格区间与排序筛选。</li>
+      <li>商品详情查看：展示到手价、优惠券、规格与图片等完整信息。</li>
+      <li>频道榜单浏览：按销量榜、热销榜等频道浏览精选商品。</li>
+      <li>清单整理：将感兴趣的商品汇总为个人购物清单，便于比价。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>数据与合规说明</h2>
+    <div class="note">商品数据来源于拼多多多多进宝官方开放接口，仅用于个人查询与展示用途。本应用为自用型工具，不面向公众提供经营性服务，不采集用户隐私数据，不涉及交易与资金往来。</div>
+  </div>
+
+  <footer>
+    海驭好物清单 · 个人自用项目<br>
+    数据来源：拼多多多多进宝开放平台
+  </footer>
+</div>
+</body>
+</html>

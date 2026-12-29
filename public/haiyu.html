@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>海驭 · Ocean Harness</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
+<style>
+:root{
+  --bg:#eef3f7; --bg-grad:radial-gradient(1200px 600px at 85% -10%, #dceef5 0%, transparent 60%),
+             radial-gradient(900px 500px at -10% 110%, #e3edf4 0%, transparent 55%), #eef3f7;
+  --surface:#ffffff; --ink:#16242f; --muted:#64798a; --line:#dfe7ee;
+  --accent:#0e7490; --accent-deep:#0c5f77; --accent-soft:#e3f2f7; --accent-ring:rgba(14,116,144,.22);
+  --danger:#c0392b; --ok:#1e9e6a;
+  --drawer:#0d2230; --drawer-2:#123141; --drawer-ink:#e2edf3; --drawer-muted:#8aa3b2;
+  --shadow-s:0 1px 2px rgba(13,34,48,.06), 0 2px 8px rgba(13,34,48,.06);
+  --shadow-m:0 6px 24px rgba(13,34,48,.12);
+  --shadow-l:0 16px 48px rgba(13,34,48,.18);
+  --r-s:10px; --r-m:14px; --r-l:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Segoe UI",sans-serif;
+  background:var(--bg-grad); background-attachment:fixed; color:var(--ink); font-size:15px;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;transition:background .15s,color .15s,transform .1s,opacity .15s}
+button:active{transform:scale(.96)}
+input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(100,121,138,.35);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:rgba(100,121,138,.55)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 引导页 ---------- */
+#setup{min-height:100%;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+.setup-card{
+  width:100%;max-width:430px;background:var(--surface);border-radius:var(--r-l);
+  padding:42px 34px 30px;box-shadow:var(--shadow-l);text-align:center;
+  border:1px solid rgba(255,255,255,.7);
+}
+.logo{
+  width:76px;height:76px;margin:0 auto;font-size:38px;line-height:76px;border-radius:24px;
+  background:linear-gradient(145deg,#e3f2f7,#cfe7f0);box-shadow:inset 0 0 0 1px rgba(14,116,144,.15), var(--shadow-s);
+}
+.setup-card h1{font-size:26px;margin:16px 0 4px;letter-spacing:6px;font-weight:700}
+.setup-card .sub{color:var(--muted);font-size:13px;margin-bottom:28px;letter-spacing:1px}
+.setup-card input{
+  width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:var(--r-m);
+  outline:none;background:#fbfdfe;transition:border-color .15s, box-shadow .15s;font-size:15px;
+}
+.setup-card input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-ring)}
+.uid-preview{font-size:12px;color:var(--muted);margin:10px 0 16px;word-break:break-all;min-height:16px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.primary-btn{
+  width:100%;padding:13px;border-radius:var(--r-m);color:#fff;font-size:16px;font-weight:600;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-deep));box-shadow:0 4px 14px var(--accent-ring);
+}
+.primary-btn:hover{filter:brightness(1.07)}
+.primary-btn:disabled{opacity:.55;cursor:not-allowed;filter:none}
+.setup-error{color:var(--danger);font-size:13px;margin-top:14px;min-height:18px}
+.setup-note{color:var(--muted);font-size:12px;margin-top:20px;line-height:1.8}
+
+/* ---------- 主框架 ---------- */
+#app{
+  height:100%;height:100dvh;display:flex;flex-direction:column;max-width:920px;margin:0 auto;
+  background:rgba(255,255,255,.42);backdrop-filter:blur(2px);
+  box-shadow:0 0 0 1px rgba(13,34,48,.05), 0 0 60px rgba(13,34,48,.07);
+}
+#topbar{
+  display:flex;align-items:center;gap:6px;padding:10px 14px;flex:none;
+  background:rgba(255,255,255,.82);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);z-index:4;
+}
+#topbar .title{flex:1;min-width:0;padding:0 4px}
+#topbar .title b{display:block;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .title span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.icon-btn{width:38px;height:38px;border-radius:var(--r-s);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink);flex:none}
+.icon-btn:hover{background:var(--accent-soft);color:var(--accent-deep)}
+.icon-btn:disabled{opacity:.35;cursor:not-allowed}
+#loadbar{height:3px;flex:none;overflow:hidden;position:relative;background:var(--accent-soft)}
+#loadbar::after{
+  content:'';position:absolute;inset:0;width:40%;border-radius:3px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:slide 1.1s ease-in-out infinite;
+}
+@keyframes slide{0%{left:-40%}100%{left:100%}}
+
+#messages{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:22px 22px 26px}
+.msg{margin-bottom:20px;display:flex}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msg.user{justify-content:flex-end}
+.msg .bubble{
+  max-width:78%;padding:11px 15px;border-radius:18px 18px 5px 18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;
+  white-space:pre-wrap;word-break:break-word;line-height:1.65;box-shadow:var(--shadow-s);
+}
+.msg .bubble a{color:#c9ecf5}
+.bubble-atts{display:block;margin-top:8px}
+.bubble-atts .att-images{margin-top:0}
+.bubble-atts .file-chip{margin:4px 6px 0 0;background:rgba(255,255,255,.94);color:var(--ink)}
+.msg.assistant{flex-direction:column;align-items:flex-start;padding-right:26px}
+.msg.assistant .body{width:100%;word-break:break-word;line-height:1.75}
+.msg.assistant .body.error{color:var(--danger)}
+.msg-time{font-size:11px;color:var(--muted);margin-top:6px}
+
+/* ---------- 思考 / 步骤 ---------- */
+.think{margin-bottom:8px;max-width:100%}
+.think-head{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);
+  padding:5px 12px;border-radius:999px;cursor:pointer;user-select:none;
+  background:rgba(255,255,255,.75);border:1px solid var(--line);box-shadow:var(--shadow-s);
+}
+.think-head:hover{color:var(--accent-deep);border-color:var(--accent);background:var(--accent-soft)}
+.think-head .chev{font-size:10px;opacity:.7}
+.think-body{
+  margin:8px 0 4px 6px;padding:10px 14px;border-left:3px solid var(--accent-ring);
+  background:rgba(255,255,255,.6);border-radius:0 var(--r-m) var(--r-m) 0;
+}
+.think-label{font-size:11px;color:var(--accent-deep);margin-top:6px;letter-spacing:1px;font-weight:600}
+.think-label:first-child{margin-top:0}
+.think-text{font-size:13px;color:var(--muted);font-style:italic;white-space:pre-wrap;word-break:break-word;margin:2px 0 8px;line-height:1.7}
+.step-row{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--muted);padding:3px 0;line-height:1.5}
+.step-row .dot{width:16px;text-align:center;flex:none;font-size:12px}
+.step-row.failed{color:var(--danger)}
+.step-row.running{color:var(--accent)}
+.status-line{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.spinner{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Markdown ---------- */
+.body h1,.body h2,.body h3,.body h4,.body h5,.body h6{margin:14px 0 8px;line-height:1.4;font-weight:600}
+.body h1{font-size:20px}.body h2{font-size:18px}.body h3{font-size:16px}.body h4{font-size:15px}
+.body p{margin:7px 0}
+.body ul,.body ol{margin:7px 0;padding-left:24px}
+.body li{margin:3px 0}
+.body li::marker{color:var(--accent)}
+.body blockquote{
+  border-left:3px solid var(--accent);padding:6px 14px;color:var(--muted);margin:10px 0;
+  background:var(--accent-soft);border-radius:0 var(--r-s) var(--r-s) 0;
+}
+.body code{background:#e8eef3;border-radius:5px;padding:1.5px 6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;color:#0c5f77}
+.body pre{
+  background:var(--drawer);color:#dce8ef;border-radius:var(--r-m);padding:14px 16px;
+  overflow-x:auto;margin:10px 0;box-shadow:var(--shadow-s);
+}
+.body pre code{background:none;color:inherit;padding:0;font-size:13px;line-height:1.6}
+.body hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.body .table-wrap{overflow-x:auto;margin:10px 0;-webkit-overflow-scrolling:touch}
+.body table{border-collapse:collapse;margin:0;width:auto;min-width:100%;font-size:13.5px;background:var(--surface);border-radius:var(--r-s);overflow:hidden;box-shadow:var(--shadow-s)}
+.body th,.body td{border:1px solid var(--line);padding:7px 12px;text-align:left}
+.body th{background:var(--accent-soft);font-weight:600;color:var(--accent-deep)}
+.body tbody tr:nth-child(even){background:#f7fafc}
+.body a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-ring)}
+.body a:hover{border-bottom-color:var(--accent)}
+.body img.chat-image{max-width:100%;max-height:340px;border-radius:var(--r-m);cursor:zoom-in;display:block;margin:8px 0;box-shadow:var(--shadow-s)}
+.body video{max-width:100%;max-height:340px;border-radius:var(--r-m);margin:8px 0;background:#000;box-shadow:var(--shadow-s)}
+
+/* ---------- 附件 ---------- */
+.att-images{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.att-images img{width:116px;height:116px;object-fit:cover;border-radius:var(--r-s);cursor:zoom-in;box-shadow:var(--shadow-s);transition:transform .15s}
+.att-images img:hover{transform:scale(1.03)}
+.msg.user .att-images img{box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.file-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--line);
+  border-radius:var(--r-s);background:var(--surface);font-size:13px;margin:6px 8px 0 0;cursor:pointer;
+  max-width:270px;box-shadow:var(--shadow-s);
+}
+.file-chip:hover{border-color:var(--accent);color:var(--accent-deep)}
+.file-chip .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-chip .fsize{color:var(--muted);font-size:11px;flex:none}
+
+/* ---------- 回到底部 / 输入区 ---------- */
+#jump{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:110px;z-index:5;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 18px;
+  font-size:13px;color:var(--accent-deep);box-shadow:var(--shadow-m);font-weight:500;
+}
+#jump:hover{background:var(--accent-soft)}
+#inputbar{flex:none;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:transparent}
+#pending{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#pending:empty{margin-bottom:0}
+.pend-chip{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);
+  border-radius:var(--r-s);padding:6px 10px;font-size:12.5px;max-width:240px;box-shadow:var(--shadow-s);
+}
+.pend-chip .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pend-chip.err{border-color:var(--danger);color:var(--danger)}
+.pend-chip .rm{color:var(--muted);font-size:13px;flex:none;padding:2px}
+.pend-chip .rm:hover{color:var(--danger)}
+.input-row{
+  display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:26px;padding:7px 8px;box-shadow:var(--shadow-m);transition:border-color .15s, box-shadow .15s;
+}
+.input-row:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-ring), var(--shadow-m)}
+.input-row textarea{flex:1;border:none;outline:none;resize:none;background:none;max-height:140px;line-height:1.55;padding:7px 6px;font-size:15px}
+.circle-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+#attach-btn{color:var(--accent-deep);background:var(--accent-soft);font-size:21px}
+#attach-btn:hover{background:#d3ebf3}
+#send-btn{background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;font-size:16px;box-shadow:0 3px 10px var(--accent-ring)}
+#send-btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+#stop-btn{background:var(--ink);color:#fff;font-size:13px}
+#attach-menu{
+  position:absolute;bottom:78px;left:20px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-m);box-shadow:var(--shadow-l);overflow:hidden;z-index:6;min-width:150px;
+}
+#attach-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:12px 18px;font-size:14px}
+#attach-menu button:hover{background:var(--accent-soft);color:var(--accent-deep)}
+
+/* ---------- 抽屉 ---------- */
+#drawer-mask{position:fixed;inset:0;background:rgba(8,22,32,.5);backdrop-filter:blur(2px);z-index:20;opacity:0;pointer-events:none;transition:opacity .22s}
+#drawer-mask.open{opacity:1;pointer-events:auto}
+#drawer{
+  position:fixed;top:0;left:0;bottom:0;width:320px;max-width:88vw;z-index:21;
+  background:linear-gradient(180deg,var(--drawer),var(--drawer-2));color:var(--drawer-ink);
+  transform:translateX(-102%);transition:transform .24s cubic-bezier(.32,.72,.28,1);
+  display:flex;flex-direction:column;box-shadow:var(--shadow-l);
+}
+#drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 12px}
+.drawer-head b{font-size:17px;letter-spacing:3px;font-weight:700}
+.drawer-head button{color:var(--drawer-ink);font-size:13px;background:rgba(255,255,255,.12);padding:7px 14px;border-radius:999px;font-weight:500}
+.drawer-head button:hover{background:rgba(255,255,255,.22)}
+.drawer-section{padding:10px 20px 6px;font-size:11px;color:var(--drawer-muted);letter-spacing:2px;font-weight:600}
+#session-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 12px}
+.session-item{padding:11px 12px;border-radius:var(--r-s);cursor:pointer;position:relative;margin-bottom:3px;border-left:3px solid transparent}
+.session-item:hover{background:rgba(255,255,255,.07)}
+.session-item.active{background:rgba(255,255,255,.12);border-left-color:#39b6d8}
+.session-item .s-title{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:56px;font-weight:500}
+.session-item .s-sub{font-size:11.5px;color:var(--drawer-muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session-item .s-actions{position:absolute;right:8px;top:9px;display:none;gap:2px}
+.session-item:hover .s-actions{display:flex}
+.session-item .s-actions button{font-size:11.5px;color:var(--drawer-muted);padding:4px 7px;border-radius:6px;background:rgba(13,34,48,.55)}
+.session-item .s-actions button:hover{color:#fff;background:rgba(255,255,255,.2)}
+.running-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#37c26e;margin-right:6px;animation:pulse 1.2s infinite;vertical-align:1px}
+@keyframes pulse{50%{opacity:.35}}
+#agent-tree{max-height:40%;overflow-y:auto;overscroll-behavior:contain;padding:0 12px 10px;border-top:1px solid rgba(255,255,255,.09)}
+.agent-row{padding:10px 12px;border-radius:var(--r-s);cursor:pointer;font-size:14px;display:flex;justify-content:space-between;align-items:center;font-weight:500}
+.agent-row:hover{background:rgba(255,255,255,.07)}
+.agent-row span:last-child{font-size:10px;color:var(--drawer-muted)}
+.role-row{padding:8px 12px 8px 28px;border-radius:9px;cursor:pointer;font-size:13px;color:var(--drawer-muted)}
+.role-row:hover{background:rgba(255,255,255,.07);color:var(--drawer-ink)}
+.role-row.active{color:#7fd4ea;background:rgba(57,182,216,.16);font-weight:500}
+.drawer-foot{padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.09)}
+.drawer-foot button{width:100%;padding:10px;border-radius:var(--r-s);background:rgba(255,255,255,.10);font-size:13px;color:var(--drawer-ink)}
+.drawer-foot button:hover{background:rgba(255,255,255,.2)}
+.empty-hint{color:var(--drawer-muted);font-size:13px;padding:14px 12px}
+#session-list .empty-hint{color:var(--drawer-muted)}
+
+/* ---------- 浮层 ---------- */
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:120px;z-index:60;
+  background:rgba(13,34,48,.94);color:#fff;padding:10px 20px;border-radius:999px;font-size:13.5px;
+  opacity:0;transition:opacity .2s;pointer-events:none;max-width:86vw;text-align:center;box-shadow:var(--shadow-m);
+}
+#toast.show{opacity:1}
+.overlay{position:fixed;inset:0;background:rgba(8,22,32,.55);backdrop-filter:blur(3px);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+.dialog{background:var(--surface);border-radius:var(--r-l);padding:26px;max-width:380px;width:100%;box-shadow:var(--shadow-l);animation:rise .16s ease}
+.dialog h3{font-size:17px;margin-bottom:12px;font-weight:600}
+.dialog p{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:18px;word-break:break-all}
+.dialog input{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:var(--r-s);outline:none;margin-bottom:18px;font-size:15px}
+.dialog input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-ring)}
+.dialog .dlg-btns{display:flex;gap:10px;justify-content:flex-end}
+.dialog .dlg-btns button{padding:9px 20px;border-radius:var(--r-s);font-size:14px;font-weight:500}
+.dialog .cancel{background:#eef3f7;color:var(--ink)}
+.dialog .cancel:hover{background:#e2eaf1}
+.dialog .ok{background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff}
+.dialog .ok.danger{background:var(--danger)}
+#viewer{position:fixed;inset:0;background:rgba(4,12,18,.95);z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column}
+#viewer img{max-width:94vw;max-height:86vh;object-fit:contain;cursor:zoom-out;border-radius:6px}
+#viewer .v-bar{position:absolute;top:16px;right:18px;display:flex;gap:10px}
+#viewer .v-bar button{color:#fff;background:rgba(255,255,255,.14);padding:8px 16px;border-radius:999px;font-size:13px;backdrop-filter:blur(6px)}
+#viewer .v-bar button:hover{background:rgba(255,255,255,.26)}
+#loading-mask{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:var(--muted)}
+
+/* ---------- 移动端 ---------- */
+@media (max-width:640px){
+  body{font-size:14.5px}
+  #app{max-width:none;box-shadow:none;background:transparent;backdrop-filter:none}
+  #topbar{padding:8px 10px}
+  #messages{padding:16px 12px 20px}
+  .msg{margin-bottom:16px}
+  .msg .bubble{max-width:88%}
+  .msg.assistant{padding-right:4px}
+  .input-row textarea{font-size:16px}
+  #inputbar{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+  #attach-menu{left:12px}
+  .att-images img{width:96px;height:96px}
+  .setup-card{padding:34px 24px 26px}
+  #jump{padding:7px 14px;font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- 引导页 -->
+<div id="setup">
+  <div class="setup-card">
+    <div class="logo">⛵</div>
+    <h1>海驭</h1>
+    <div class="sub">Ocean Harness · 网页版</div>
+    <input id="key-input" type="password" placeholder="粘贴 API Key（oh_...）" autocomplete="off">
+    <div class="uid-preview" id="uid-preview"></div>
+    <button class="primary-btn" id="connect-btn">进入对话</button>
+    <div class="setup-error" id="setup-error"></div>
+    <div class="setup-note">服务地址固定为 example.com:8088<br>Key 仅保存在本机浏览器，不上传第三方</div>
+  </div>
+</div>
+
+<!-- 主界面 -->
+<div id="app" class="hidden" style="position:relative">
+  <div id="topbar">
+    <button class="icon-btn" id="menu-btn" title="历史会话">☰</button>
+    <div class="title"><b id="tb-title">海驭</b><span id="tb-sub"></span></div>
+    <button class="icon-btn" id="refresh-btn" title="刷新本轮消息">⟳</button>
+  </div>
+  <div id="loadbar" class="hidden"></div>
+  <div id="messages"></div>
+  <button id="jump" class="hidden">↓ 回到最新</button>
+  <div id="inputbar">
+    <div id="pending"></div>
+    <div class="input-row">
+      <button class="circle-btn" id="attach-btn" title="添加附件">＋</button>
+      <textarea id="draft" rows="1" placeholder="输入消息…"></textarea>
+      <button class="circle-btn hidden" id="stop-btn" title="停止">■</button>
+      <button class="circle-btn" id="send-btn" title="发送" disabled>➤</button>
+    </div>
+  </div>
+  <div id="attach-menu" class="hidden">
+    <button data-kind="image">🖼 图片</button>
+    <button data-kind="file">📄 文件</button>
+  </div>
+</div>
+
+<!-- 抽屉 -->
+<div id="drawer-mask"></div>
+<div id="drawer">
+  <div class="drawer-head"><b>⛵ 海驭</b><button id="new-chat-btn">＋ 新会话</button></div>
+  <div class="drawer-section">历史会话</div>
+  <div id="session-list"></div>
+  <div class="drawer-section">Agent / 场景</div>
+  <div id="agent-tree"></div>
+  <div class="drawer-foot"><button id="change-key-btn">更换 Key</button></div>
+</div>
+
+<div id="toast"></div>
+<div id="viewer" class="hidden">
+  <div class="v-bar"><button id="v-download">下载</button><button id="v-close">关闭 ✕</button></div>
+  <img id="v-img" alt="">
+</div>
+<div id="loading-mask" class="hidden"><div class="spinner" style="width:26px;height:26px"></div><div>正在加载…</div></div>
+<input type="file" id="file-picker" class="hidden" multiple>
+
+<script>
+'use strict';
+/* ================= 常量与状态 ================= */
+const API = '/open/v1';
+const MAX_ATTACH = 6, MAX_IMAGES = 3, MAX_BYTES = 10 * 1024 * 1024, MAX_CHARS = 4000, MAX_RESUMES = 2;
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('hy_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { localStorage.setItem('hy_' + k, JSON.stringify(v)); },
+  del(k) { localStorage.removeItem('hy_' + k); },
+};
+const S = {
+  key: LS.get('key', ''), userId: '', agents: [], rolesByAgent: {}, agent: null, role: null,
+  sessions: [], sessionId: '', messages: [], pending: [],
+  sending: false, loadingSession: false, refreshing: false, connecting: false, booted: false,
+  stepsPref: LS.get('steps_pref', null), overrides: LS.get('overrides', {}),
+  stream: null, stick: true, expandedAgent: null,
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => 'a-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const now = () => Date.now();
+
+/* ================= 通用 UI ================= */
+let toastTimer = null;
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function dialog({ title, body = '', input = null, okText = '确定', cancelText = '取消', danger = false, hideCancel = false }) {
+  return new Promise(resolve => {
+    const ov = document.createElement('div'); ov.className = 'overlay';
+    ov.innerHTML = '<div class="dialog"><h3>' + esc(title) + '</h3>' +
+      (body ? '<p>' + esc(body) + '</p>' : '') +
+      (input !== null ? '<input type="text" value="' + esc(input) + '">' : '') +
+      '<div class="dlg-btns">' + (hideCancel ? '' : '<button class="cancel">' + esc(cancelText) + '</button>') +
+      '<button class="ok' + (danger ? ' danger' : '') + '">' + esc(okText) + '</button></div></div>';
+    document.body.appendChild(ov);
+    const inp = ov.querySelector('input');
+    const done = val => { ov.remove(); resolve(val); };
+    ov.querySelector('.cancel')?.addEventListener('click', () => done(null));
+    ov.querySelector('.ok').addEventListener('click', () => done(inp ? inp.value : true));
+    ov.addEventListener('click', e => { if (e.target === ov) done(null); });
+    if (inp) { inp.focus(); inp.select(); inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(inp.value); }); }
+  });
+}
+function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'; }
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const today = new Date(); const sameDay = d.toDateString() === today.toDateString();
+  const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return sameDay ? hm : (d.getMonth() + 1) + '-' + d.getDate() + ' ' + hm;
+}
+
+/* ================= API ================= */
+class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+function authHeaders() { return { 'X-API-Key': S.key }; }
+async function apiFetch(path, opts = {}) {
+  const resp = await fetch(API + path, { ...opts, headers: { ...authHeaders(), ...(opts.headers || {}) } });
+  const text = await resp.text();
+  if (!resp.ok) {
+    let detail = '';
+    try { const j = JSON.parse(text); detail = typeof j.detail === 'string' ? j.detail : (Array.isArray(j.detail) ? j.detail.join('；') : ''); } catch {}
+    throw new ApiError(detail || ('请求失败（HTTP ' + resp.status + '）'), resp.status);
+  }
+  return text ? JSON.parse(text) : {};
+}
+const errMsg = e => e instanceof ApiError ? e.message : (e?.message || '网络连接失败，请检查网络后重试');
+
+async function deriveUserId(key) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key.trim()));
+  return 'ohapp_' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+}
+
+/* ================= SSE（fetch 流式解析） ================= */
+async function openSSE(path, { method = 'GET', body = null, signal, onEvent }) {
+  const resp = await fetch(API + path, {
+    method, body, signal,
+    headers: { ...authHeaders(), 'Accept': 'text/event-stream', 'Cache-Control': 'no-cache', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+  });
+  if (!resp.ok) {
+    const text = await resp.text();
+    let detail = '';
+    try { const j = JSON.parse(text); detail = typeof j.detail === 'string' ? j.detail : ''; } catch {}
+    throw new ApiError(detail || ('请求失败（HTTP ' + resp.status + '）'), resp.status);
+  }
+  const reader = resp.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let idx;
+    while ((idx = buf.indexOf('\n\n')) >= 0) {
+      const frame = buf.slice(0, idx); buf = buf.slice(idx + 2);
+      let id = null, event = 'message'; const data = [];
+      for (const line of frame.split('\n')) {
+        if (line.startsWith(':')) continue;
+        if (line.startsWith('id:')) id = line.slice(3).trim();
+        else if (line.startsWith('event:')) event = line.slice(6).trim();
+        else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+      }
+      if (data.length) onEvent(id, event, data.join('\n'));
+    }
+  }
+}
+
+/* ================= 流式轮次 ================= */
+function updateMsg(id, fn) {
+  const m = S.messages.find(x => x.id === id);
+  if (m) fn(m);
+  scheduleRender();
+}
+function rememberSession(sid) { if (sid) { S.sessionId = sid; LS.set('last_session', sid); } }
+
+function handleEvent(st, id, type, data) {
+  if (st.cancelled) return;
+  if (id && /^\d+$/.test(id)) st.lastSeq = Number(id);
+  if (type === 'done' || type === 'error') st.finished = true;
+  let ev = null; try { ev = JSON.parse(data); } catch { return; }
+  if (type === 'run') {
+    if (ev.runId) st.runId = ev.runId;
+    if (ev.sessionId) { st.sessionId = ev.sessionId; rememberSession(ev.sessionId); }
+    return;
+  }
+  const textOf = segs => Array.from(segs.values()).join('\n\n');
+  switch (type) {
+    case 'status':
+      if (ev.sessionId) rememberSession(ev.sessionId);
+      updateMsg(st.assistantId, m => { m.status = ev.message || '正在思考…'; });
+      break;
+    case 'delta': {
+      if (!ev.text) break;
+      const k = ev.segmentId || 'main';
+      st.segments.set(k, (st.segments.get(k) || '') + ev.text);
+      updateMsg(st.assistantId, m => { m.text = textOf(st.segments); m.status = ''; });
+      break;
+    }
+    case 'message': {
+      if (!ev.content || !ev.content.trim()) break;
+      st.segments.set(ev.segmentId || 'main', ev.content);
+      updateMsg(st.assistantId, m => { m.text = textOf(st.segments); m.status = ''; });
+      break;
+    }
+    case 'step': {
+      if (!ev.display) break;
+      const title = ev.title || ev.stage || '';
+      const summary = ev.summary || ev.tool || '';
+      const key = ev.stepKey || (ev.stage + '|' + title + '|' + summary);
+      const item = { key, title, summary, status: ev.status || '', durationMs: ev.durationMs || 0, round: ev.round || 0, reused: !!ev.reused };
+      const i = st.steps.findLastIndex(s => s.key === key);
+      if (i >= 0 && st.steps[i].status === 'running') st.steps[i] = item; else st.steps.push(item);
+      updateMsg(st.assistantId, m => {
+        m.steps = st.steps.slice();
+        m.status = (ev.status === 'running' && summary) ? summary : '执行中…';
+      });
+      break;
+    }
+    case 'thinking':
+      if (ev.suppressed) { updateMsg(st.assistantId, m => { m.thinking = []; }); break; }
+      if (!ev.text || !ev.text.trim()) break;
+      updateMsg(st.assistantId, m => {
+        const last = m.thinking[m.thinking.length - 1];
+        if (last && last.callPoint === ev.callPoint) last.text += ev.text;
+        else m.thinking.push({ callPoint: ev.callPoint || '', text: ev.text });
+        m.status = '思考中…';
+      });
+      break;
+    case 'done': finishDone(st, ev); break;
+    case 'error': finishError(st, ev); break;
+  }
+}
+
+function finishDone(st, ev) {
+  const resolved = ev.sessionId || st.sessionId;
+  st.sessionId = resolved;
+  updateMsg(st.assistantId, m => { m.streaming = false; m.status = ''; if (!m.text.trim()) m.text = '（本轮没有文本回复）'; });
+  const stableId = (ev.messageIds && ev.messageIds.length) ? 'm-' + ev.messageIds[0] : null;
+  if (stableId) {
+    const m = S.messages.find(x => x.id === st.assistantId);
+    if (m) {
+      if (Object.prototype.hasOwnProperty.call(S.overrides, st.assistantId)) {
+        S.overrides[stableId] = S.overrides[st.assistantId];
+        delete S.overrides[st.assistantId];
+        LS.set('overrides', S.overrides);
+      }
+      m.id = stableId;
+    }
+  }
+  if (resolved) rememberSession(resolved);
+  S.sending = false;
+  if (S.stream === st) S.stream = null;
+  if (st.restored && resolved) reloadMessagesSilently(resolved);
+  refreshSessions();
+  scheduleRender();
+}
+function finishError(st, ev) {
+  const msg = (ev.message && ev.message.trim()) || '本轮执行失败';
+  updateMsg(st.assistantId, m => {
+    m.streaming = false; m.error = true; m.status = '';
+    m.text = m.text.trim() ? m.text + '\n\n错误：' + msg : msg;
+  });
+  S.sending = false;
+  if (S.stream === st) S.stream = null;
+  scheduleRender();
+}
+
+async function runStream(st, startFn) {
+  try {
+    await startFn();
+    // 流正常读完：若未收到 done/error，按断连处理
+    if (st.cancelled || st.finished) return;
+    if (await tryResume(st)) return;
+    closeAsDisconnected(st);
+  } catch (e) {
+    if (st.cancelled || st.finished) return;
+    if (e instanceof ApiError) { failStream(st, e.message, e.status); return; }
+    if (await tryResume(st)) return;
+    closeAsDisconnected(st);
+  }
+}
+async function tryResume(st) {
+  if (st.cancelled || st.finished || !st.runId || st.attempts >= MAX_RESUMES) return false;
+  st.attempts++;
+  updateMsg(st.assistantId, m => { m.status = '连接中断，正在续传…'; });
+  await runStream(st, () => openSSE('/agent/runs/' + st.runId + '/events?lastEventId=' + st.lastSeq, { signal: st.abort.signal, onEvent: (id, t, d) => handleEvent(st, id, t, d) }));
+  return true;
+}
+function closeAsDisconnected(st) {
+  updateMsg(st.assistantId, m => {
+    m.streaming = false; m.status = '';
+    if (!m.text.trim()) m.text = '连接已关闭，本轮可能仍在后台执行。点击右上角 ⟳ 刷新获取结果，也可稍后查看历史会话。';
+  });
+  S.sending = false;
+  if (S.stream === st) S.stream = null;
+  refreshSessions();
+  scheduleRender();
+}
+function failStream(st, message, status) {
+  updateMsg(st.assistantId, m => {
+    m.streaming = false; m.error = true; m.status = '';
+    m.text = m.text.trim() ? m.text + '\n\n错误：' + message : message;
+  });
+  S.sending = false;
+  if (status === 401) toast('API Key 已失效，请更换 Key');
+  if (S.stream === st) S.stream = null;
+  scheduleRender();
+}
+
+function newStream(assistantId, sessionId, restored) {
+  return { assistantId, sessionId, runId: '', lastSeq: 0, segments: new Map(), steps: [], attempts: 0, cancelled: false, finished: false, restored, abort: new AbortController() };
+}
+function detachStream() {
+  const st = S.stream;
+  if (!st) { S.sending = false; return; }
+  if (!st.finished && !st.cancelled && st.runId && st.sessionId) {
+    const s = S.sessions.find(x => x.sessionId === st.sessionId);
+    if (s) s.runningRunId = st.runId;
+  }
+  st.cancelled = true; st.abort.abort();
+  S.stream = null; S.sending = false;
+}
+
+function send() {
+  if (S.sending) return;
+  if (!S.agent || !S.role) { toast('请先选择可用的 Agent 与场景'); return; }
+  if (S.pending.some(p => p.uploading)) { toast('附件还在上传，请稍候'); return; }
+  if (S.pending.some(p => p.error)) { toast('请先移除上传失败的附件'); return; }
+  const text = $('draft').value.trim();
+  const uploads = S.pending.filter(p => p.uploaded).map(p => p.uploaded);
+  if (!text && !uploads.length) return;
+  if (text.length > MAX_CHARS) { toast('消息超过 ' + MAX_CHARS + ' 字符上限'); return; }
+
+  const assistantId = uid();
+  S.messages.push({ id: uid(), role: 'user', text, attachments: uploads, streaming: false, error: false, status: '', steps: [], thinking: [], createdAt: new Date().toISOString() });
+  S.messages.push({ id: assistantId, role: 'assistant', text: '', attachments: [], streaming: true, error: false, status: '正在连接…', steps: [], thinking: [], startedAt: now(), createdAt: '' });
+  $('draft').value = ''; autoGrow();
+  S.pending = []; S.sending = true; S.stick = true;
+  const request = {
+    agentId: S.agent.agentId, roleId: S.role.roleId, userId: S.userId, message: text,
+    sessionId: S.sessionId,
+    attachments: uploads.map(a => ({ key: a.key, name: a.name, size: a.size, contentType: a.contentType })),
+  };
+  const st = newStream(assistantId, S.sessionId, false);
+  S.stream = st;
+  render();
+  runStream(st, () => openSSE('/agent/chat/stream', { method: 'POST', body: JSON.stringify(request), signal: st.abort.signal, onEvent: (id, t, d) => handleEvent(st, id, t, d) }));
+}
+function stop() {
+  if (!S.sending) return;
+  detachStream();
+  S.messages.forEach(m => { if (m.streaming) { m.streaming = false; m.status = '已停止'; if (!m.text.trim()) m.text = '（已停止）'; } });
+  render();
+}
+function attachRun(assistantId, sessionId, runId) {
+  const st = newStream(assistantId, sessionId, true);
+  st.runId = runId;
+  S.stream = st; S.sending = true;
+  runStream(st, () => openSSE('/agent/runs/' + runId + '/events?lastEventId=0', { signal: st.abort.signal, onEvent: (id, t, d) => handleEvent(st, id, t, d) }));
+}
+
+/* ================= 数据加载 ================= */
+function toUiMessage(m) {
+  const trace = m.displayTrace;
+  const steps = (trace?.steps || []).filter(s => s.display).map(s => ({
+    key: s.stepKey || (s.stage + '|' + (s.title || '') + '|' + (s.summary || '')),
+    title: s.title || s.stage || '', summary: s.summary || s.tool || '',
+    status: s.status || '', durationMs: s.durationMs || 0, round: s.round || 0, reused: !!s.reused,
+  }));
+  const thinking = [];
+  if (trace && !trace.suppressed) {
+    for (const t of (trace.thinking || [])) {
+      if (t.suppressed || !t.text || !t.text.trim()) continue;
+      const last = thinking[thinking.length - 1];
+      if (last && last.callPoint === t.callPoint) last.text += t.text;
+      else thinking.push({ callPoint: t.callPoint || '', text: t.text });
+    }
+  }
+  return {
+    id: 'm-' + m.messageId, role: m.role === 'user' ? 'user' : 'assistant',
+    text: m.content || '', attachments: m.attachments || [],
+    streaming: false, error: false, status: '', steps, thinking, createdAt: m.createdAt || '',
+  };
+}
+async function fetchAllMessages(sid) {
+  const items = []; let offset = 0;
+  while (items.length < 500) {
+    const page = await apiFetch('/sessions/' + sid + '/messages?offset=' + offset + '&limit=100');
+    items.push(...(page.items || []));
+    if (!page.hasMore || !(page.items || []).length) break;
+    offset += page.items.length;
+  }
+  return items.slice(0, 500);
+}
+async function reloadMessagesSilently(sid) {
+  try {
+    const items = await fetchAllMessages(sid);
+    if (S.sessionId === sid) { S.messages = items.map(toUiMessage); scheduleRender(); }
+  } catch {}
+}
+async function refreshSessions() {
+  try {
+    const page = await apiFetch('/users/' + encodeURIComponent(S.userId) + '/sessions?offset=0&limit=50');
+    const titles = LS.get('titles', {});
+    S.sessions = (page.items || []).map(s => ({ ...s, title: titles[s.sessionId] || s.title })).reverse();
+    scheduleRender();
+  } catch {}
+}
+async function refreshMessages() {
+  if (!S.sessionId) { toast('当前还没有会话'); return; }
+  if (S.sending) { toast('正在回复中，完成后再刷新'); return; }
+  if (S.refreshing) return;
+  S.refreshing = true; render();
+  try {
+    const items = await fetchAllMessages(S.sessionId);
+    if (S.sessionId) S.messages = items.map(toUiMessage);
+    toast('已刷新');
+    refreshSessions();
+  } catch (e) { toast('刷新失败：' + errMsg(e)); }
+  S.refreshing = false; render();
+}
+
+async function openSession(session) {
+  if (S.loadingSession) return;
+  detachStream();
+  S.loadingSession = true; render();
+  closeDrawer();
+  try {
+    const knownAgent = S.agents.find(a => a.agentId === session.agentId);
+    if (!knownAgent) throw new ApiError('当前 Key 无权访问该会话所属 Agent', 403);
+    let roles = S.rolesByAgent[session.agentId];
+    if (!roles) {
+      roles = (await apiFetch('/agents/' + session.agentId + '/roles')).items.filter(r => r.isActive);
+      S.rolesByAgent[session.agentId] = roles;
+    }
+    const role = roles.find(r => r.roleId === session.roleId) || roles[0] || null;
+    const items = await fetchAllMessages(session.sessionId);
+    S.agent = knownAgent; S.role = role;
+    LS.set('agent', knownAgent.agentId); LS.set('role', role ? role.roleId : session.roleId);
+    rememberSession(session.sessionId);
+    const fresh = S.sessions.find(x => x.sessionId === session.sessionId) || session;
+    S.messages = items.map(toUiMessage);
+    S.pending = [];
+    if (fresh.runningRunId) {
+      const aid = uid();
+      S.messages.push({ id: aid, role: 'assistant', text: '', attachments: [], streaming: true, error: false, status: '继续执行中…', steps: [], thinking: [], startedAt: now(), createdAt: '' });
+      S.loadingSession = false; S.stick = true; render();
+      attachRun(aid, session.sessionId, fresh.runningRunId);
+    } else {
+      S.loadingSession = false; S.stick = true; render();
+    }
+  } catch (e) {
+    S.loadingSession = false; render();
+    toast('加载会话失败：' + errMsg(e));
+  }
+}
+function newChat() {
+  detachStream();
+  LS.del('last_session');
+  S.sessionId = ''; S.messages = []; S.pending = [];
+  $('draft').value = ''; autoGrow();
+  closeDrawer(); render();
+}
+async function deleteSession(session) {
+  const ok = await dialog({ title: '删除会话', body: '确定删除「' + (session.title || '未命名会话') + '」？删除后不可恢复。', okText: '删除', danger: true });
+  if (!ok) return;
+  try {
+    await apiFetch('/sessions/' + session.sessionId, { method: 'DELETE' });
+    const titles = LS.get('titles', {}); delete titles[session.sessionId]; LS.set('titles', titles);
+    const wasCurrent = S.sessionId === session.sessionId;
+    if (wasCurrent) { detachStream(); LS.del('last_session'); S.sessionId = ''; S.messages = []; S.pending = []; }
+    S.sessions = S.sessions.filter(x => x.sessionId !== session.sessionId);
+    toast('会话已删除'); render();
+  } catch (e) { toast('删除失败：' + errMsg(e)); refreshSessions(); }
+}
+async function renameSession(session) {
+  const val = await dialog({ title: '重命名会话', input: session.title || '', okText: '保存' });
+  if (val === null) return;
+  const clean = val.trim().slice(0, 60);
+  if (!clean) { toast('会话名不能为空'); return; }
+  const titles = LS.get('titles', {}); titles[session.sessionId] = clean; LS.set('titles', titles);
+  session.title = clean;
+  toast('已重命名'); render();
+}
+function selectScenario(agent, role) {
+  if (S.agent?.agentId === agent.agentId && S.role?.roleId === role.roleId) { closeDrawer(); return; }
+  const hadSession = !!S.sessionId;
+  detachStream();
+  S.agent = agent; S.role = role;
+  LS.set('agent', agent.agentId); LS.set('role', role.roleId);
+  S.sessionId = ''; S.messages = []; S.pending = [];
+  LS.del('last_session');
+  closeDrawer(); render();
+  if (hadSession) dialog({ title: '切换场景', body: '已创建新会话，原会话保留在历史列表中。', okText: '知道了', hideCancel: true });
+}
+
+/* ================= 附件 ================= */
+function addFiles(files, isImage) {
+  const remainingImages = MAX_IMAGES - S.pending.filter(p => p.isImage).length;
+  const remainingTotal = MAX_ATTACH - S.pending.length;
+  const budget = isImage ? Math.min(remainingImages, remainingTotal) : remainingTotal;
+  if (budget <= 0) { toast(isImage ? '最多添加 3 张图片' : '单条消息最多 6 个附件'); return; }
+  const accepted = Array.from(files).slice(0, budget);
+  if (accepted.length < files.length) toast('附件数量已达上限，本次只添加 ' + accepted.length + ' 个');
+  for (const file of accepted) {
+    if (file.size > MAX_BYTES) { toast('「' + file.name + '」超过 10MB 上限'); continue; }
+    const p = { id: uid(), name: file.name, size: file.size, mimeType: file.type || (isImage ? 'image/*' : 'application/octet-stream'), isImage, uploading: true, uploaded: null, error: null };
+    S.pending.push(p);
+    uploadPending(p, file);
+  }
+  render();
+}
+async function uploadPending(p, file) {
+  try {
+    const fd = new FormData();
+    fd.append('userId', S.userId);
+    fd.append('file', file, p.name);
+    const resp = await fetch(API + '/agent/attachments', { method: 'POST', headers: authHeaders(), body: fd });
+    const text = await resp.text();
+    if (!resp.ok) {
+      let detail = ''; try { detail = JSON.parse(text).detail || ''; } catch {}
+      throw new ApiError(typeof detail === 'string' ? detail : '上传失败', resp.status);
+    }
+    p.uploaded = JSON.parse(text); p.uploading = false;
+  } catch (e) {
+    p.uploading = false;
+    p.error = errMsg(e) + (e instanceof ApiError && e.status === 403 ? '（需要在后台给该 Key 勾选 openUploadAgentAttachment）' : '');
+  }
+  render();
+}
+
+/* ================= 签名链接自愈 ================= */
+function ossKeyOf(url) {
+  try {
+    const u = new URL(url);
+    if (!u.hostname.endsWith('.aliyuncs.com')) return null;
+    return u.pathname.replace(/^\//, '') || null;
+  } catch { return null; }
+}
+async function refreshSignedUrl(url) {
+  const key = ossKeyOf(url);
+  if (!key || !S.userId) return null;
+  try {
+    const r = await apiFetch('/files/sign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: S.userId, keys: [key] }) });
+    return r.items?.[0]?.url || null;
+  } catch { return null; }
+}
+async function openFile(url, name) {
+  try {
+    let resp = await fetch(url);
+    if (resp.status === 403) {
+      const fresh = await refreshSignedUrl(url);
+      if (fresh) resp = await fetch(fresh);
+    }
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const blob = await resp.blob();
+    const objUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objUrl;
+    if (blob.type.startsWith('image/') || blob.type === 'application/pdf') { a.target = '_blank'; a.rel = 'noopener'; }
+    else a.download = name || 'attachment';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(objUrl), 60000);
+  } catch { toast('文件打开失败，链接可能已过期，请刷新会话后重试'); }
+}
+function healImage(img) {
+  if (img.dataset.healed) return;
+  img.dataset.healed = '1';
+  refreshSignedUrl(img.src).then(fresh => { if (fresh) img.src = fresh; });
+}
+function openViewer(url) {
+  $('v-img').src = url;
+  $('viewer').classList.remove('hidden');
+  $('v-download').onclick = () => openFile(url, 'image');
+}
+function closeViewer() {
+  $('viewer').classList.add('hidden');
+  $('v-img').src = '';
+}
+
+/* ================= Markdown 渲染 ================= */
+function safeUrl(u) {
+  const t = String(u || '').trim();
+  return /^https?:\/\//i.test(t) ? t : null;
+}
+function inlineMd(s) {
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000C' + (codes.length - 1) + '\u0000'; });
+  // 入参已整体转义，URL/alt/链接文字直接复用，避免 & 被二次转义破坏签名链接
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, u) => {
+    const url = safeUrl(u);
+    return url ? '<img class="chat-image" src="' + url + '" alt="' + alt + '" loading="lazy" onerror="healImage(this)">' : alt;
+  });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
+    const url = safeUrl(u);
+    return url ? '<a href="' + url + '" target="_blank" rel="noopener">' + t + '</a>' : t;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  // 裸链接只处理标签外、且不在已有 <a> 内的文本片段；允许紧跟中文标点/汉字
+  let inA = 0;
+  s = s.split(/(<[^>]*>)/g).map((part, i) => {
+    if (i % 2) {
+      if (/^<a\b/i.test(part)) inA++;
+      else if (/^<\/a>/i.test(part)) inA = Math.max(0, inA - 1);
+      return part;
+    }
+    if (inA) return part;
+    return part.replace(/(^|[\s(：:，,、;；一-鿿])((?:https?:\/\/)[^\s<)]+)(?=[\s).,;!?。，；、]|$)/g, (m, pre, u) =>
+      pre + '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>');
+  }).join('');
+  s = s.replace(/\u0000C(\d+)\u0000/g, (_, i) => '<code>' + codes[Number(i)] + '</code>');
+  return s;
+}
+function renderMarkdown(src) {
+  const lines = String(src || '').replace(/\r\n/g, '\n').split('\n');
+  const out = [];
+  let i = 0;
+  const isTableSep = l => /^\s*\|?\s*:?-{2,}[\s|:-]*$/.test(l) && l.includes('-');
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^\s*$/.test(line)) { i++; continue; }
+    const fence = line.match(/^\s*```(\w*)\s*$/);
+    if (fence) {
+      const buf = []; i++;
+      while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
+      i++;
+      out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>');
+      continue;
+    }
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h) { const n = h[1].length; out.push('<h' + n + '>' + inlineMd(esc(h[2])) + '</h' + n + '>'); i++; continue; }
+    if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(line)) { out.push('<hr>'); i++; continue; }
+    if (/^\s*>/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) { buf.push(lines[i].replace(/^\s*>\s?/, '')); i++; }
+      out.push('<blockquote>' + renderMarkdown(buf.join('\n')) + '</blockquote>');
+      continue;
+    }
+    if (line.includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+      const cells = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const head = cells(line); i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].includes('|') && !/^\s*$/.test(lines[i])) { rows.push(cells(lines[i])); i++; }
+      out.push('<div class="table-wrap"><table><thead><tr>' + head.map(c => '<th>' + inlineMd(esc(c)) + '</th>').join('') + '</tr></thead><tbody>' +
+        rows.map(r => '<tr>' + r.map(c => '<td>' + inlineMd(esc(c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>');
+      continue;
+    }
+    const imgOnly = line.match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
+    if (imgOnly && safeUrl(imgOnly[2])) {
+      out.push('<img class="chat-image" src="' + esc(safeUrl(imgOnly[2])) + '" alt="' + esc(imgOnly[1]) + '" loading="lazy" onerror="healImage(this)">');
+      i++; continue;
+    }
+    const vidOnly = line.match(/^\s*(?:\[[^\]]*\]\(([^)\s]+)\)|((?:https?:\/\/)[^\s<]+))\s*$/);
+    const vidUrl = vidOnly && safeUrl(vidOnly[1] || vidOnly[2]);
+    if (vidUrl && /\.(mp4|webm|mov|m4v)(\?|$)/i.test(vidUrl)) {
+      out.push('<video controls preload="metadata" src="' + esc(vidUrl) + '"></video>');
+      i++; continue;
+    }
+    if (/^\s*(?:[-*+]|\d+\.)\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*(?:[-*+]|\d+\.)\s+/.test(lines[i])) {
+        const indent = lines[i].match(/^\s*/)[0].length;
+        const ordered = /^\s*\d+\./.test(lines[i]);
+        const text = lines[i].replace(/^\s*(?:[-*+]|\d+\.)\s+/, '');
+        items.push({ indent, ordered, text });
+        i++;
+        while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*(?:[-*+]|\d+\.)\s+/.test(lines[i])) {
+          items[items.length - 1].text += '\n' + lines[i].trim(); i++;
+        }
+      }
+      const base = Math.min(...items.map(x => x.indent));
+      const stack = [];
+      let html = '';
+      for (const it of items) {
+        const d = Math.min(3, Math.floor((it.indent - base) / 2));
+        while (stack.length > d + 1) html += stack.pop() === 'ol' ? '</ol>' : '</ul>';
+        while (stack.length < d + 1) { const tag = it.ordered ? 'ol' : 'ul'; html += '<' + tag + '>'; stack.push(tag); }
+        html += '<li>' + inlineMd(esc(it.text)) + '</li>';
+      }
+      while (stack.length) html += stack.pop() === 'ol' ? '</ol>' : '</ul>';
+      out.push(html);
+      continue;
+    }
+    const buf = [line]; i++;
+    while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^\s*(?:```|#{1,6}\s|>|[-*+]\s|\d+\.\s)/.test(lines[i]) && !lines[i].includes('|')) { buf.push(lines[i]); i++; }
+    out.push('<p>' + inlineMd(esc(buf.join('\n'))).replace(/\n/g, '<br>') + '</p>');
+  }
+  return out.join('\n');
+}
+
+/* ================= 渲染 ================= */
+let renderQueued = false;
+function scheduleRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => { renderQueued = false; render(); });
+}
+function thinkExpanded(m) {
+  if (Object.prototype.hasOwnProperty.call(S.overrides, m.id)) return S.overrides[m.id];
+  return m.streaming ? (S.stepsPref ?? true) : false;
+}
+function thinkLabel(cp) {
+  return ({ reply_finalizer: '回复思考', reply_finalizer_plugin: '回复思考', planner: '规划思考', planner_replan: '重新规划思考', reviewer: '审查思考' })[cp] || '模型思考';
+}
+function stepsHtml(m) {
+  if (!m.steps.length && !m.thinking.length) return '';
+  const expanded = thinkExpanded(m);
+  const elapsed = m.streaming && m.startedAt ? Math.max(0, Math.floor((now() - m.startedAt) / 1000)) + 's' : '';
+  let html = '<div class="think"><span class="think-head" data-toggle="' + esc(m.id) + '">⚡ ' +
+    (m.streaming ? '思考中' : '思考过程') + (elapsed ? ' · ' + elapsed : '') + ' <span class="chev">' + (expanded ? '▲' : '▼') + '</span></span>';
+  if (expanded) {
+    html += '<div class="think-body">';
+    for (const b of m.thinking) {
+      html += '<div class="think-label">' + esc(thinkLabel(b.callPoint)) + '</div><div class="think-text">' + esc(b.text) + '</div>';
+    }
+    for (const s of m.steps) {
+      if (m.streaming && s.status === 'running' && s.summary === m.status) continue;
+      const cls = s.status === 'failed' ? 'failed' : (s.status === 'running' && m.streaming ? 'running' : '');
+      const dot = s.status === 'failed' ? '✗' : (s.status === 'running' && m.streaming ? '◌' : (s.status === 'skipped' ? '–' : '✓'));
+      const dur = s.durationMs ? ' · ' + (s.durationMs >= 1000 ? (s.durationMs / 1000).toFixed(1) + 's' : s.durationMs + 'ms') : '';
+      html += '<div class="step-row ' + cls + '"><span class="dot">' + dot + '</span><span>' + esc(s.title) +
+        (s.summary ? ' · ' + esc(s.summary) : '') + dur + (s.reused ? ' · 复用' : '') + '</span></div>';
+    }
+    html += '</div>';
+  }
+  return html + '</div>';
+}
+function attachmentsHtml(atts, mine) {
+  if (!atts || !atts.length) return '';
+  const images = atts.filter(a => a.kind === 'image' || (a.contentType || '').startsWith('image/'));
+  const files = atts.filter(a => !images.includes(a));
+  let html = '';
+  if (images.length) {
+    html += '<div class="att-images">' + images.map(a =>
+      '<img src="' + esc(a.url) + '" alt="' + esc(a.name) + '" loading="lazy" data-view="' + esc(a.url) + '" onerror="healImage(this)">'
+    ).join('') + '</div>';
+  }
+  if (files.length) {
+    html += files.map(a =>
+      '<span class="file-chip" data-file="' + esc(a.url) + '" data-name="' + esc(a.name) + '">📄 <span class="fname">' + esc(a.name || '附件') + '</span><span class="fsize">' + fmtSize(a.size || 0) + '</span></span>'
+    ).join('');
+  }
+  return html;
+}
+function renderMessages() {
+  const box = $('messages');
+  const html = S.messages.map(m => {
+    if (m.role === 'user') {
+      const atts = (m.attachments && m.attachments.length) ? '<span class="bubble-atts">' + attachmentsHtml(m.attachments, true) + '</span>' : '';
+      return '<div class="msg user"><div class="bubble">' + esc(m.text) + atts + '</div></div>';
+    }
+    let body = '';
+    if (m.text.trim()) body += '<div class="body' + (m.error ? ' error' : '') + '">' + renderMarkdown(m.text) + '</div>';
+    body += attachmentsHtml(m.attachments, false);
+    if (m.streaming && !m.text.trim()) {
+      body += '<div class="status-line"><span class="spinner"></span>' + esc(m.status || '正在思考…') + '</div>';
+    } else if (m.status) {
+      body += '<div class="status-line">' + esc(m.status) + '</div>';
+    }
+    const time = m.createdAt ? '<div class="msg-time">' + fmtTime(m.createdAt) + '</div>' : '';
+    return '<div class="msg assistant">' + stepsHtml(m) + body + time + '</div>';
+  }).join('');
+  box.innerHTML = html;
+  box.querySelectorAll('img').forEach(img => {
+    img.addEventListener('load', () => { if (S.stick) box.scrollTop = box.scrollHeight; });
+  });
+  if (S.stick) box.scrollTop = box.scrollHeight;
+  $('jump').classList.toggle('hidden', S.stick || !S.messages.length);
+}
+function renderDrawer() {
+  const list = $('session-list');
+  if (!S.sessions.length) {
+    list.innerHTML = '<div class="empty-hint">暂无历史会话</div>';
+  } else {
+    list.innerHTML = S.sessions.map(s => {
+      const agentName = S.agents.find(a => a.agentId === s.agentId)?.name || s.agentId;
+      const roleName = (S.rolesByAgent[s.agentId] || []).find(r => r.roleId === s.roleId)?.name || '';
+      return '<div class="session-item' + (s.sessionId === S.sessionId ? ' active' : '') + '" data-open="' + esc(s.sessionId) + '">' +
+        '<div class="s-title">' + (s.runningRunId ? '<span class="running-dot"></span>' : '') + esc(s.title || '未命名会话') + '</div>' +
+        '<div class="s-sub">' + esc(agentName) + (roleName ? ' · ' + esc(roleName) : '') + ' · ' + fmtTime(s.lastMessageAt || s.createdAt) + '</div>' +
+        '<div class="s-actions"><button data-rename="' + esc(s.sessionId) + '">改名</button><button data-del="' + esc(s.sessionId) + '">删除</button></div></div>';
+    }).join('');
+  }
+  const tree = $('agent-tree');
+  tree.innerHTML = S.agents.map(a => {
+    const expanded = S.expandedAgent === a.agentId;
+    let html = '<div class="agent-row" data-agent="' + esc(a.agentId) + '"><span>' + esc(a.name) + '</span><span>' + (expanded ? '▲' : '▼') + '</span></div>';
+    if (expanded) {
+      const roles = S.rolesByAgent[a.agentId] || [];
+      html += roles.length
+        ? roles.map(r => '<div class="role-row' + (S.agent?.agentId === a.agentId && S.role?.roleId === r.roleId ? ' active' : '') + '" data-agent="' + esc(a.agentId) + '" data-role="' + esc(r.roleId) + '">' + esc(r.name) + '</div>').join('')
+        : '<div class="empty-hint">暂无可用场景</div>';
+    }
+    return html;
+  }).join('');
+}
+function renderInput() {
+  $('pending').innerHTML = S.pending.map(p =>
+    '<span class="pend-chip' + (p.error ? ' err' : '') + '">' +
+    (p.uploading ? '<span class="spinner" style="width:11px;height:11px"></span>' : (p.isImage ? '🖼' : '📄')) +
+    '<span class="fname">' + esc(p.error || p.name) + '</span>' +
+    '<button class="rm" data-rmpend="' + esc(p.id) + '">✕</button></span>'
+  ).join('');
+  const hasContent = $('draft').value.trim() || S.pending.length;
+  const canSend = !S.sending && S.role && hasContent && !S.pending.some(p => p.uploading) && !S.pending.some(p => p.error);
+  $('send-btn').disabled = !canSend;
+  $('send-btn').classList.toggle('hidden', S.sending);
+  $('stop-btn').classList.toggle('hidden', !S.sending);
+  $('refresh-btn').disabled = S.sending || S.refreshing;
+  const ib = $('inputbar').offsetHeight;
+  $('jump').style.bottom = (ib + 12) + 'px';
+  $('attach-menu').style.bottom = (ib + 8) + 'px';
+}
+function render() {
+  const inChat = !!S.key && !!S.userId && S.booted;
+  $('setup').classList.toggle('hidden', inChat);
+  $('app').classList.toggle('hidden', !inChat);
+  if (!inChat) return;
+  $('tb-title').textContent = S.agent ? S.agent.name : '海驭';
+  $('tb-sub').textContent = S.role ? S.role.name : (S.sessionId ? '' : '新会话');
+  $('loadbar').classList.toggle('hidden', !S.loadingSession && !S.refreshing);
+  renderMessages(); renderDrawer(); renderInput();
+}
+function autoGrow() {
+  const t = $('draft');
+  t.style.height = 'auto';
+  t.style.height = Math.min(140, t.scrollHeight) + 'px';
+}
+function openDrawer() {
+  $('drawer').classList.add('open');
+  $('drawer-mask').classList.add('open');
+  refreshSessions();
+  requestAnimationFrame(() => {
+    document.querySelector('.session-item.active')?.scrollIntoView({ block: 'nearest' });
+  });
+}
+function closeDrawer() { $('drawer').classList.remove('open'); $('drawer-mask').classList.remove('open'); }
+
+/* ================= 启动 / 连接 ================= */
+async function checkHealth() {
+  try {
+    const r = await fetch(API + '/health');
+    if (!r.ok) throw new Error();
+  } catch {
+    if (healthDialogOpen) return;
+    healthDialogOpen = true;
+    const ok = await dialog({ title: '服务器连接失败', body: '请检查网络后重试。', okText: '重试', cancelText: '知道了' });
+    healthDialogOpen = false;
+    if (ok) checkHealth();
+  }
+}
+let healthDialogOpen = false;
+async function loadCatalog() {
+  const agents = (await apiFetch('/agents')).items.filter(a => a.isActive);
+  if (!agents.length) throw new ApiError('该 API Key 没有可用的 Agent，请在后台为它授权至少一个 Agent', 403);
+  const rolesByAgent = {};
+  for (const a of agents) {
+    rolesByAgent[a.agentId] = (await apiFetch('/agents/' + a.agentId + '/roles')).items.filter(r => r.isActive);
+  }
+  const agent = agents.find(a => a.agentId === LS.get('agent', '')) || agents[0];
+  const roles = rolesByAgent[agent.agentId] || [];
+  const role = roles.find(r => r.roleId === LS.get('role', '')) || roles[0] || null;
+  S.agents = agents; S.rolesByAgent = rolesByAgent; S.agent = agent; S.role = role;
+  S.expandedAgent = agent.agentId;
+  LS.set('agent', agent.agentId); LS.set('role', role ? role.roleId : '');
+}
+async function restoreLastChat() {
+  const sid = LS.get('last_session', '');
+  if (!sid) return;
+  const session = S.sessions.find(x => x.sessionId === sid);
+  if (!session) { LS.del('last_session'); return; }
+  const agent = S.agents.find(a => a.agentId === session.agentId);
+  if (!agent) { LS.del('last_session'); return; }
+  const roles = S.rolesByAgent[agent.agentId] || [];
+  const role = roles.find(r => r.roleId === session.roleId) || roles[0] || null;
+  let items;
+  try { items = await fetchAllMessages(sid); } catch { return; }
+  S.agent = agent; S.role = role;
+  LS.set('agent', agent.agentId); LS.set('role', role ? role.roleId : session.roleId);
+  S.sessionId = sid;
+  S.messages = items.map(toUiMessage);
+  if (session.runningRunId) {
+    const aid = uid();
+    S.messages.push({ id: aid, role: 'assistant', text: '', attachments: [], streaming: true, error: false, status: '继续执行中…', steps: [], thinking: [], startedAt: now(), createdAt: '' });
+    S.booted = true; S.stick = true; render();
+    attachRun(aid, sid, session.runningRunId);
+  }
+}
+async function boot() {
+  $('loading-mask').classList.remove('hidden');
+  try {
+    S.userId = await deriveUserId(S.key);
+    await loadCatalog();
+    await refreshSessions();
+    await restoreLastChat();
+    S.booted = true;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) { logout(); $('setup-error').textContent = 'API Key 已失效，请重新填写'; }
+    else { S.booted = false; $('setup-error').textContent = '连接失败：' + errMsg(e); }
+  }
+  $('loading-mask').classList.add('hidden');
+  render();
+}
+async function connect() {
+  if (S.connecting) return;
+  const key = $('key-input').value.trim();
+  if (!key) { $('setup-error').textContent = '请先填写 API Key'; return; }
+  S.connecting = true;
+  $('connect-btn').disabled = true;
+  $('setup-error').textContent = '';
+  S.key = key;
+  try {
+    S.userId = await deriveUserId(key);
+    await loadCatalog();
+    LS.set('key', key);
+    await refreshSessions();
+    await restoreLastChat();
+    S.booted = true;
+  } catch (e) {
+    S.key = ''; S.booted = false;
+    $('setup-error').textContent = errMsg(e);
+  }
+  S.connecting = false;
+  $('connect-btn').disabled = false;
+  render();
+}
+function logout() {
+  detachStream();
+  LS.del('key'); LS.del('agent'); LS.del('role'); LS.del('last_session');
+  S.key = ''; S.userId = ''; S.booted = false; S.agents = []; S.rolesByAgent = {};
+  S.agent = null; S.role = null; S.sessions = []; S.sessionId = ''; S.messages = []; S.pending = [];
+  $('key-input').value = '';
+  $('setup-error').textContent = '';
+  closeDrawer(); render();
+}
+
+/* ================= 事件绑定 ================= */
+$('connect-btn').addEventListener('click', connect);
+$('key-input').addEventListener('keydown', e => { if (e.key === 'Enter') connect(); });
+$('key-input').addEventListener('input', async () => {
+  const v = $('key-input').value.trim();
+  $('uid-preview').textContent = v ? 'userId: ' + await deriveUserId(v) : '';
+});
+$('menu-btn').addEventListener('click', openDrawer);
+$('drawer-mask').addEventListener('click', closeDrawer);
+$('new-chat-btn').addEventListener('click', newChat);
+$('change-key-btn').addEventListener('click', async () => {
+  const ok = await dialog({ title: '更换 Key', body: '将退出当前连接并返回引导页。', okText: '更换' });
+  if (ok) logout();
+});
+$('refresh-btn').addEventListener('click', refreshMessages);
+$('send-btn').addEventListener('click', send);
+$('stop-btn').addEventListener('click', stop);
+$('jump').addEventListener('click', () => { S.stick = true; $('messages').scrollTop = $('messages').scrollHeight; renderMessages(); });
+$('draft').addEventListener('input', () => { autoGrow(); renderInput(); });
+$('draft').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+});
+$('attach-btn').addEventListener('click', e => { e.stopPropagation(); $('attach-menu').classList.toggle('hidden'); });
+document.addEventListener('click', e => {
+  if (!e.target.closest('#attach-menu') && !e.target.closest('#attach-btn')) $('attach-menu').classList.add('hidden');
+});
+$('attach-menu').addEventListener('click', e => {
+  const kind = e.target.dataset.kind;
+  if (!kind) return;
+  $('attach-menu').classList.add('hidden');
+  const picker = $('file-picker');
+  picker.accept = kind === 'image' ? 'image/png,image/jpeg,image/webp,image/gif' : '.pdf,.docx,.xlsx,.csv,.txt,.md,.json';
+  picker.dataset.isImage = kind === 'image' ? '1' : '';
+  picker.value = '';
+  picker.click();
+});
+$('file-picker').addEventListener('change', () => {
+  if ($('file-picker').files.length) addFiles($('file-picker').files, $('file-picker').dataset.isImage === '1');
+});
+$('messages').addEventListener('scroll', () => {
+  const box = $('messages');
+  // 只在回到绝对末尾时恢复跟随；取消跟随仅由用户手势负责，
+  // 避免图片加载撑高布局时的中间 scroll 事件误关跟随。
+  if (box.scrollTop + box.clientHeight >= box.scrollHeight - 40) S.stick = true;
+  $('jump').classList.toggle('hidden', S.stick || !S.messages.length);
+});
+['wheel', 'touchmove'].forEach(ev =>
+  $('messages').addEventListener(ev, () => {
+    S.stick = false;
+    $('jump').classList.toggle('hidden', !S.messages.length);
+  }, { passive: true })
+);
+$('messages').addEventListener('keydown', e => {
+  if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+    S.stick = false;
+    $('jump').classList.toggle('hidden', !S.messages.length);
+  }
+});
+$('messages').addEventListener('click', e => {
+  const toggle = e.target.closest('[data-toggle]');
+  if (toggle) {
+    const id = toggle.dataset.toggle;
+    const m = S.messages.find(x => x.id === id);
+    const next = !thinkExpanded(m);
+    S.overrides[id] = next;
+    S.stepsPref = next;
+    LS.set('overrides', S.overrides); LS.set('steps_pref', next);
+    renderMessages();
+    return;
+  }
+  const view = e.target.closest('[data-view]');
+  if (view) { openViewer(view.dataset.view); return; }
+  const file = e.target.closest('[data-file]');
+  if (file) { openFile(file.dataset.file, file.dataset.name); return; }
+});
+$('session-list').addEventListener('click', e => {
+  const rename = e.target.closest('[data-rename]');
+  if (rename) { const s = S.sessions.find(x => x.sessionId === rename.dataset.rename); if (s) renameSession(s); return; }
+  const del = e.target.closest('[data-del]');
+  if (del) { const s = S.sessions.find(x => x.sessionId === del.dataset.del); if (s) deleteSession(s); return; }
+  const open = e.target.closest('[data-open]');
+  if (open) { const s = S.sessions.find(x => x.sessionId === open.dataset.open); if (s) openSession(s); }
+});
+$('agent-tree').addEventListener('click', e => {
+  const roleRow = e.target.closest('[data-role]');
+  if (roleRow) {
+    const a = S.agents.find(x => x.agentId === roleRow.dataset.agent);
+    const r = (S.rolesByAgent[a.agentId] || []).find(x => x.roleId === roleRow.dataset.role);
+    if (a && r) selectScenario(a, r);
+    return;
+  }
+  const agentRow = e.target.closest('[data-agent]');
+  if (agentRow) {
+    const aid = agentRow.dataset.agent;
+    S.expandedAgent = S.expandedAgent === aid ? null : aid;
+    renderDrawer();
+  }
+});
+$('pending').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rmpend]');
+  if (rm) { S.pending = S.pending.filter(p => p.id !== rm.dataset.rmpend); render(); }
+});
+$('v-close').addEventListener('click', closeViewer);
+$('v-img').addEventListener('click', closeViewer);
+$('viewer').addEventListener('click', e => { if (e.target === $('viewer')) closeViewer(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!$('viewer').classList.contains('hidden')) closeViewer();
+    closeDrawer();
+  }
+});
+window.addEventListener('focus', () => { if (S.booted) checkHealth(); });
+setInterval(() => { if (S.sending) scheduleRender(); }, 1000);
+
+/* ================= 初始化 ================= */
+(async function init() {
+  render();
+  checkHealth();
+  if (S.key) {
+    $('key-input').value = S.key;
+    await boot();
+  }
+})();
+</script>
+</body>
+</html>
