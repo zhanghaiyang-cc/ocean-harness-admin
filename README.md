@@ -1,6 +1,12 @@
 # Ocean Harness Admin
 
-`ocean_harness` 的运营后台：Agent / 场景装配、五段管道槽位插件装载、MCP 工具与技能绑定、SSE 对话调试、会话与 pipeline trace 查看。
+[ocean-harness](https://github.com/zhanghaiyang-cc/ocean-harness) 的运营后台：Agent / 场景装配、六段管道槽位插件装载、MCP 工具与技能绑定、SSE 对话调试、会话与 pipeline trace 查看。
+
+[![CI](https://github.com/zhanghaiyang-cc/ocean-harness-admin/actions/workflows/ci.yml/badge.svg)](https://github.com/zhanghaiyang-cc/ocean-harness-admin/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/Demo-www.zhanghy.cc-0e7490)](https://www.zhanghy.cc/)
+[![Backend](https://img.shields.io/badge/Backend-ocean--harness-2f6f8f)](https://github.com/zhanghaiyang-cc/ocean-harness)
+
+在线体验：[https://www.zhanghy.cc/](https://www.zhanghy.cc/) · 后端仓库：[zhanghaiyang-cc/ocean-harness](https://github.com/zhanghaiyang-cc/ocean-harness)
 
 ## 启动
 
@@ -24,7 +30,7 @@ VITE_API_TARGET=http://your-host:8000 npm run dev
 | `/dashboard` | 规模统计 + 最近会话 |
 | `/agents` | Agent 增删改，「场景」进入该 agent 的场景列表 |
 | `/agents/:id/scenarios` | 场景列表与编辑 |
-| `/scenarios/:id` | 场景装配：概览 / 工具与管道（三个槽位 + 业务工具）/ 技能 |
+| `/scenarios/:id` | 场景装配：概览 / 工具与管道（三个槽位 + 业务工具） / 技能 |
 | `/tools` | MCP 工具目录（来源：内置 / 知识库 / 内置 MCP / 外部 MCP，含结果模式、hidden、JSON Schema）；「内置 MCP 服务」抽屉管理平台自带的 OH Hub（端点由 `OH_HUB_MCP_URL` 识别），「外部 MCP 服务」抽屉负责第三方远程服务的接入（可直接粘贴 `mcpServers` JSON 一键导入，多个服务逐个接入，可填备注名）、同步与逐工具放开 |
 | `/models` | LLM 厂商、默认模型、场景/插件级路由绑定与生效视图 |
 | `/knowledge` | 知识文档 / 标准问答维护（`knowledge_search`、`qa_search` 的数据源） |
