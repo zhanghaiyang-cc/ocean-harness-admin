@@ -37,7 +37,7 @@ export function ScenarioMcpExposeFields({
         name={["mcp_expose", "enabled"]}
         label="暴露为 MCP 工具"
         valuePropName="checked"
-        extra="开启后其他场景可像普通 MCP 工具一样调用该场景"
+        extra="开启后其他场景可像普通 MCP 工具一样调用该场景，也可加入 MCP 发布组对外发布"
       >
         <Switch
           onChange={(checked) => {

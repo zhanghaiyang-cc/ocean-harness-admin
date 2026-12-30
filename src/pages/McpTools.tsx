@@ -78,6 +78,7 @@ export function McpToolsPage() {
   const [groupsOpen, setGroupsOpen] = useState(false);
   const [groupsLoading, setGroupsLoading] = useState(false);
   const [groups, setGroups] = useState<import("../api/types").McpGroup[]>([]);
+  const [publishableIds, setPublishableIds] = useState<Set<string>>(new Set());
   const [groupEditor, setGroupEditor] = useState<import("../api/types").McpGroup | null>(null);
   const [groupEditorOpen, setGroupEditorOpen] = useState(false);
   const [groupName, setGroupName] = useState("");
@@ -89,6 +90,7 @@ export function McpToolsPage() {
     try {
       const result = await api.mcpGroups.list();
       setGroups(result.items);
+      setPublishableIds(new Set(result.tools.map((tool) => tool.id)));
     } catch (error) {
       message.error(getErrorMessage(error));
     } finally {
@@ -103,6 +105,7 @@ export function McpToolsPage() {
     }
     try {
       const result = await api.mcpGroups.list();
+      setPublishableIds(new Set(result.tools.map((tool) => tool.id)));
       const found = result.items.find((item) => item.id === groupId) || null;
       if (!found) {
         message.error("发布组不存在或已被删除");
@@ -289,13 +292,20 @@ export function McpToolsPage() {
   }, [groupMode]);
 
   const filtered = useMemo(() => {
-    const matched = items.filter((tool) => matchTool(tool, keyword));
+    // 发布组绑定视图只列可发布池里的工具；已在组内但已下线/关闭暴露的保留展示，便于解绑。
+    const source = groupMode
+      ? items.filter(
+          (tool) =>
+            publishableIds.has(tool.id) || (activeGroup?.tool_ids.includes(tool.id) ?? false),
+        )
+      : items;
+    const matched = source.filter((tool) => matchTool(tool, keyword));
     if (!tagFilter.length) return matched;
     return matched.filter((tool) => {
       const tags = tool.tags || [];
       return tagFilter.every((tag) => tags.includes(tag));
     });
-  }, [items, keyword, tagFilter]);
+  }, [items, keyword, tagFilter, groupMode, publishableIds, activeGroup]);
 
   const tagDirty = useMemo(() => {
     if (!tagEditor) return false;
