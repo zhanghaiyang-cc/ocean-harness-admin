@@ -25,7 +25,7 @@ import { FileTextOutlined, PlusOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { api, getErrorMessage } from "../api";
 import { formatTime, formatTokens } from "../utils/format";
-import { providerOptionLabel, selectableProviders } from "../utils/modelOptions";
+import { relayEnabled, relayOptionLabel, selectableProviders } from "../utils/modelOptions";
 import type {
   Agent,
   ApiDocsBundle,
@@ -91,7 +91,7 @@ export function ApiKeysPage() {
     () =>
       selectableProviders(
         relayModels,
-        (provider) => provider.model_type === "task" && provider.relay_enabled,
+        relayEnabled,
         selectedProviderKeys,
       ),
     [relayModels, selectedProviderKeys],
@@ -139,11 +139,7 @@ export function ApiKeysPage() {
       setDocs(docsResult);
       setAgents(agentsResult.items);
       setScenarios(scenariosResult.items);
-      setRelayModels(
-        providersResult.items.filter(
-          (provider) => provider.model_type === "task" && provider.relay_enabled,
-        ),
-      );
+      setRelayModels(providersResult.items.filter(relayEnabled));
       setMcpGroups(mcpGroupsResult.items);
       setMcpTools(mcpGroupsResult.tools);
       setSkills(skillsResult.items.filter((item) => item.is_active && item.status === "ready"));
@@ -1013,14 +1009,14 @@ export function ApiKeysPage() {
           <Form.Item
             name="allowed_provider_keys"
             label="可转发的模型"
-            extra="仅列出已在「模型配置」开启转发的文本模型；不选则此 Key 无权调用 /v1 转发接口（客户端模型 ID 填 Ocean标识）"
+            extra="仅列出已在「模型配置」开启转发的文本模型和向量模型；不选则此 Key 无权调用 /v1 转发接口（客户端模型 ID 填 Ocean标识）"
           >
             <Select
               mode="multiple"
               allowClear
               placeholder="选择允许调用的模型"
               options={selectableRelayModels.map((provider) => ({
-                label: providerOptionLabel(provider),
+                label: relayOptionLabel(provider),
                 value: provider.provider_key,
               }))}
             />

@@ -215,7 +215,10 @@ export const api = {
     create: (payload: SkillPayload) => data<Skill>(client.post("/skills", payload)),
     update: (id: string, payload: Partial<SkillPayload>) =>
       data<Skill>(client.put(`/skills/${id}`, payload)),
-    remove: (id: string) => data<{ ok: boolean }>(client.delete(`/skills/${id}`)),
+    remove: (id: string) =>
+      data<{ ok: boolean; deleted_objects: number; removed_key_grants: number }>(
+        client.delete(`/skills/${id}`),
+      ),
     uploadPolicy: (payload: { upload_id: string; file_name: string; sha256: string }) =>
       data<SkillUploadPolicy>(client.post("/skills/upload-policy", payload)),
     register: (payload: {

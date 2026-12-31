@@ -40,6 +40,7 @@ const DIMENSIONS = [
 ];
 
 const ACTION_LABEL: Record<string, { label: string; color: string }> = {
+  openai_embeddings: { label: "向量", color: "cyan" },
   openai_chat: { label: "OpenAI", color: "geekblue" },
   anthropic_messages: { label: "Anthropic", color: "magenta" },
 };

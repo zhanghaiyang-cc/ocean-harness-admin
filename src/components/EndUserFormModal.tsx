@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Alert, Divider, Form, Input, Modal, Select, Switch, Typography, message } from "antd";
 import { api, getErrorMessage } from "../api";
 import type { Agent, EndUser, EndUserPayload, LlmProvider, Scenario } from "../api/types";
-import { providerOptionLabel, selectableProviders } from "../utils/modelOptions";
+import { relayEnabled, relayOptionLabel, selectableProviders } from "../utils/modelOptions";
 
 export function EndUserFormModal({
   open,
@@ -144,10 +144,10 @@ export function EndUserFormModal({
     () =>
       selectableProviders(
         providers,
-        (provider) => provider.model_type === "task" && provider.relay_enabled,
+        relayEnabled,
         selectedProviders,
       ).map((provider) => ({
-        label: providerOptionLabel(provider),
+        label: relayOptionLabel(provider),
         value: provider.provider_key,
       })),
     [providers, selectedProviders],

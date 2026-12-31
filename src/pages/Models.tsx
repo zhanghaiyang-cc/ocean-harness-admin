@@ -42,7 +42,7 @@ import { PageHeader } from "../components/PageHeader";
 import { useAuth } from "../auth/AuthContext";
 import { P } from "../auth/permissions";
 import { formatTime } from "../utils/format";
-import { providerOptionLabel, selectableProviders } from "../utils/modelOptions";
+import { providerOptionLabel, relayEnabled, selectableProviders, supportsRelay } from "../utils/modelOptions";
 
 type Scope = "global" | "scenario";
 
@@ -419,7 +419,7 @@ export function ModelsPage() {
         return false;
       }
       if (providerRelayFilter !== undefined) {
-        const relayable = provider.model_type === "task" && provider.relay_enabled;
+        const relayable = relayEnabled(provider);
         if (relayable !== providerRelayFilter) return false;
       }
       if (keyword) {
@@ -657,8 +657,7 @@ export function ModelsPage() {
       provider_type: values.provider_type || "openai_compatible",
       base_url: baseUrl,
       is_active: Boolean(values.is_active),
-      relay_enabled:
-        values.model_type === "task" ? Boolean(values.relay_enabled) : false,
+      relay_enabled: supportsRelay(values.model_type) && Boolean(values.relay_enabled),
       model_type: values.model_type || "task",
       model_task: isSpecialized ? values.model_task : "",
       specialized_protocol: specializedProtocol,
@@ -1108,7 +1107,7 @@ export function ModelsPage() {
             title: "状态 / 转发",
             width: 140,
             render: (_, row) => {
-              const canRelay = row.model_type === "task";
+              const canRelay = supportsRelay(row.model_type);
               const interactive = canManage && togglingId === null;
               const toggleStatus = () =>
                 void toggleProviderState(
@@ -1150,7 +1149,7 @@ export function ModelsPage() {
                   <div className="model-status-line">
                     <span className="cell-sub">转发:</span>
                     {!canRelay ? (
-                      <Tooltip title="仅文本模型支持转发">
+                      <Tooltip title="仅文本模型和向量模型支持转发">
                         <span className="status-text off">{relayWord}</span>
                       </Tooltip>
                     ) : interactive ? (
@@ -1576,6 +1575,7 @@ export function ModelsPage() {
                 setPriceLookup(null);
                 lastPriceKey.current = "";
                 providerForm.setFieldsValue({
+                  relay_enabled: false,
                   model_task: value === "specialized" ? "rerank" : undefined,
                   specialized_protocol:
                     value === "specialized" ? "generic" : undefined,
@@ -1854,6 +1854,20 @@ export function ModelsPage() {
                   : "该模型不在自动价目表中，可不填（默认按 0 计）"}
             </Typography.Text>
           ) : null}
+          {supportsRelay(providerModelType) ? (
+            <Form.Item
+              name="relay_enabled"
+              label="允许模型转发"
+              valuePropName="checked"
+              extra={
+                providerModelType === "embedding"
+                  ? "开启后请在 API Key 管理中授权。客户端用 Ocean 标识调用 POST /v1/embeddings。"
+                  : "开启后可通过 /v1 接口（OpenAI / Anthropic 兼容）使用此模型，客户端模型 ID 填本模型的 Ocean 标识"
+              }
+            >
+              <Switch />
+            </Form.Item>
+          ) : null}
           {providerModelType === "task" ? (
             <>
               <Form.Item
@@ -1872,16 +1886,6 @@ export function ModelsPage() {
                   placeholder="留空 = 跟随调用方设置"
                 />
               </Form.Item>
-              {providerModelType === "task" ? (
-                <Form.Item
-                  name="relay_enabled"
-                  label="允许模型转发"
-                  valuePropName="checked"
-                  extra="开启后可通过 /v1 接口（OpenAI / Anthropic 兼容）使用此模型，客户端模型 ID 填本模型的 Ocean标识"
-                >
-                  <Switch />
-                </Form.Item>
-              ) : null}
               {providerProtocol === "anthropic_compatible" ? null : (
                 <Form.Item
                   name="vision_supported"

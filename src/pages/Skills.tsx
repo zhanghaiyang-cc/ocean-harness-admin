@@ -95,13 +95,30 @@ export function SkillsPage() {
 
   const deactivate = async (row: Skill) => {
     try {
-      await api.skills.remove(row.id);
+      await api.skills.update(row.id, { is_active: false });
       message.success("已下架");
       void load();
     } catch (error) {
       message.error(getErrorMessage(error));
     }
   };
+
+  const remove = async (row: Skill) => {
+    try {
+      const result = await api.skills.remove(row.id);
+      message.success(
+        result.removed_key_grants || result.deleted_objects
+          ? `已删除技能包（清理 ${result.deleted_objects} 个 OSS 文件、${result.removed_key_grants} 个 Key 授权）`
+          : "已删除技能包",
+      );
+      void load();
+    } catch (error) {
+      message.error(getErrorMessage(error));
+    }
+  };
+
+  const canDelete = (row: Skill) =>
+    row.status === "failed" || (!row.is_active && row.status !== "pending");
 
   const download = async (row: Skill) => {
     try {
@@ -211,7 +228,7 @@ export function SkillsPage() {
           },
           {
             title: "操作",
-            width: 260,
+            width: 320,
             render: (_, row) => (
               <Space size={0} wrap>
                 <Button type="link" size="small" onClick={() => setDetail(row)}>
@@ -256,6 +273,19 @@ export function SkillsPage() {
                       </Button>
                     </Popconfirm>
                   )
+                ) : null}
+                {can(P.SKILL_MANAGE) && canDelete(row) ? (
+                  <Popconfirm
+                    title="删除该技能包？"
+                    description="删除后不可恢复，将同步清理各 API Key 的该技能授权与 OSS 上的 zip 文件"
+                    okText="删除"
+                    okButtonProps={{ danger: true }}
+                    onConfirm={() => void remove(row)}
+                  >
+                    <Button type="link" size="small" danger>
+                      删除
+                    </Button>
+                  </Popconfirm>
                 ) : null}
               </Space>
             ),
